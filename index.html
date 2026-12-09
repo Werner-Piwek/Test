@@ -5,14 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Meine Links</title>
   <style>
+    :root {
+      --bg: #f4f4f9;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #667085;
+      --url-text: #98a2b3;
+      --border: #d0d5dd;
+      --accent: #4f46e5;
+      --accent-ring: rgba(79, 70, 229, 0.15);
+      --shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+      --shadow-hover: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --url-text: #64748b;
+        --border: #334155;
+        --accent: #818cf8;
+        --accent-ring: rgba(129, 140, 248, 0.25);
+        --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.5);
+      }
+    }
+
     * { box-sizing: border-box; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
       max-width: 560px;
       margin: 40px auto;
       padding: 0 20px 60px;
-      background: #f4f4f9;
-      color: #222;
+      background: var(--bg);
+      color: var(--text);
     }
     h1 {
       text-align: center;
@@ -22,15 +50,19 @@
       width: 100%;
       padding: 12px 16px;
       font-size: 16px;
-      border: 1px solid #d0d5dd;
+      border: 1px solid var(--border);
       border-radius: 10px;
       margin-bottom: 28px;
-      background: #fff;
+      background: var(--surface);
+      color: var(--text);
       outline: none;
     }
+    #search::placeholder {
+      color: var(--muted);
+    }
     #search:focus {
-      border-color: #4f46e5;
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
     }
     .category {
       margin-bottom: 26px;
@@ -39,7 +71,7 @@
       font-size: 0.9rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #667085;
+      color: var(--muted);
       margin: 0 0 10px 4px;
     }
     .link-list {
@@ -49,30 +81,37 @@
     }
     .link-list a {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      gap: 12px;
       padding: 14px 18px;
-      background: #fff;
-      color: #111;
+      background: var(--surface);
+      color: var(--text);
       text-decoration: none;
       border-radius: 10px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+      box-shadow: var(--shadow);
       font-weight: 500;
       transition: transform 0.15s, box-shadow 0.15s;
     }
     .link-list a:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      box-shadow: var(--shadow-hover);
+    }
+    .link-list a img.favicon {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      flex-shrink: 0;
     }
     .link-list a span.url {
+      margin-left: auto;
       font-size: 0.8rem;
-      color: #98a2b3;
+      color: var(--url-text);
       font-weight: 400;
     }
     .hidden { display: none !important; }
     #empty-state {
       text-align: center;
-      color: #667085;
+      color: var(--muted);
       margin-top: 30px;
     }
   </style>
@@ -109,6 +148,23 @@
   <p id="empty-state" class="hidden">Keine passenden Links gefunden.</p>
 
   <script>
+    // Favicons automatisch anhand der Ziel-Domain laden
+    document.querySelectorAll('.link-list a').forEach(link => {
+      try {
+        const domain = new URL(link.href).hostname;
+        const img = document.createElement('img');
+        img.src = `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+        img.alt = '';
+        img.className = 'favicon';
+        img.loading = 'lazy';
+        img.onerror = () => img.remove();
+        link.prepend(img);
+      } catch (e) {
+        // Ungültige URLs einfach ohne Icon belassen
+      }
+    });
+
+    // Live-Suche
     const searchInput = document.getElementById('search');
     const categories = document.querySelectorAll('.category');
     const emptyState = document.getElementById('empty-state');
@@ -139,3 +195,4 @@
   </script>
 </body>
 </html>
+Was neu ist
