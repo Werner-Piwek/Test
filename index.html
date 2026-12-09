@@ -1,203 +1,762 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Meine Links</title>
+  <title>NEXUS // Meine Link-Zentrale</title>
+  <!-- Tailwind CSS für modernes, responsives Layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Futuristische & gut lesbare Schriftarten -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
   <style>
     :root {
-      --bg: #f4f4f9;
-      --surface: #ffffff;
-      --text: #111827;
-      --muted: #667085;
-      --url-text: #98a2b3;
-      --border: #d0d5dd;
-      --accent: #4f46e5;
-      --accent-ring: rgba(79, 70, 229, 0.15);
-      --shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
-      --shadow-hover: 0 4px 10px rgba(0, 0, 0, 0.1);
+      --bg-deep: #040712;
+      --bg-panel: rgba(13, 19, 38, 0.65);
+      --border-subtle: rgba(148, 163, 184, 0.16);
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0f172a;
-        --surface: #1e293b;
-        --text: #f1f5f9;
-        --muted: #94a3b8;
-        --url-text: #64748b;
-        --border: #334155;
-        --accent: #818cf8;
-        --accent-ring: rgba(129, 140, 248, 0.25);
-        --shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-        --shadow-hover: 0 4px 12px rgba(0, 0, 0, 0.5);
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-deep);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    .font-display {
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+    }
+
+    /* Futuristischer Weltraum- & Cyber-Grid-Hintergrund */
+    .cyber-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(6, 182, 212, 0.11), transparent 42%),
+        radial-gradient(circle at 80% 75%, rgba(168, 85, 247, 0.11), transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.9), #040712 85%);
+    }
+
+    .cyber-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 50%, black 35%, transparent 90%);
+      -webkit-mask-image: radial-gradient(circle at 50% 50%, black 35%, transparent 90%);
+      pointer-events: none;
+    }
+
+    /* Glassmorphismus-Basis */
+    .glass {
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Kategorie-Orbs (Knotenpunkte) */
+    .category-orb {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition:
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.4s ease,
+        box-shadow 0.35s ease,
+        border-color 0.35s ease;
+      will-change: transform, opacity;
+      z-index: 20;
+    }
+
+    .category-orb::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 1px dashed var(--orb-color);
+      opacity: 0.35;
+      animation: spinSlow 24s linear infinite;
+      pointer-events: none;
+      transition: opacity 0.35s ease, inset 0.35s ease;
+    }
+
+    .category-orb:hover::before,
+    .category-orb.is-active::before {
+      opacity: 0.85;
+      inset: -10px;
+    }
+
+    .category-orb.is-active {
+      z-index: 30;
+      animation: corePulse 3.2s ease-in-out infinite;
+    }
+
+    .category-orb.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Link-Knoten (Sonnenstrahlen-Endpunkte) */
+    .link-node {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 25;
+      text-decoration: none;
+      transition:
+        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.45s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        background-color 0.25s ease;
+      will-change: transform, opacity;
+    }
+
+    .link-node:hover {
+      background: rgba(20, 30, 56, 0.92);
+      border-color: var(--node-color);
+      box-shadow: 0 0 24px -4px var(--node-glow);
+      z-index: 40;
+    }
+
+    /* SVG Sonnenstrahlen */
+    .sun-ray {
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+
+    .sun-ray-pulse {
+      animation: rayPulse 2.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes corePulse {
+      0%, 100% {
+        box-shadow: 0 0 32px -4px var(--orb-glow), inset 0 0 22px -6px var(--orb-glow);
+      }
+      50% {
+        box-shadow: 0 0 54px 4px var(--orb-glow), inset 0 0 34px -2px var(--orb-glow);
       }
     }
 
-    * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      max-width: 560px;
-      margin: 40px auto;
-      padding: 0 20px 60px;
-      background: var(--bg);
-      color: var(--text);
+    @keyframes rayPulse {
+      0% { opacity: 0.45; stroke-width: 1.5; }
+      100% { opacity: 0.95; stroke-width: 2.4; }
     }
-    h1 {
-      text-align: center;
-      margin-bottom: 20px;
+
+    /* Dezente Scrollbar für Suchergebnisse */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
     }
-    #search {
-      width: 100%;
-      padding: 12px 16px;
-      font-size: 16px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 28px;
-      background: var(--surface);
-      color: var(--text);
-      outline: none;
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
     }
-    #search::placeholder {
-      color: var(--muted);
-    }
-    #search:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-ring);
-    }
-    .category {
-      margin-bottom: 26px;
-    }
-    .category h2 {
-      font-size: 0.9rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin: 0 0 10px 4px;
-    }
-    .link-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .link-list a {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 18px;
-      background: var(--surface);
-      color: var(--text);
-      text-decoration: none;
-      border-radius: 10px;
-      box-shadow: var(--shadow);
-      font-weight: 500;
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-    .link-list a:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-hover);
-    }
-    .link-list a img.favicon {
-      width: 20px;
-      height: 20px;
-      border-radius: 4px;
-      flex-shrink: 0;
-    }
-    .link-list a span.url {
-      margin-left: auto;
-      font-size: 0.8rem;
-      color: var(--url-text);
-      font-weight: 400;
-    }
-    .hidden { display: none !important; }
-    #empty-state {
-      text-align: center;
-      color: var(--muted);
-      margin-top: 30px;
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
     }
   </style>
 </head>
-<body>
-  <h1>Meine Links</h1>
+<body class="flex flex-col">
 
-  <input type="search" id="search" placeholder="Links durchsuchen …" autocomplete="off">
+  <!-- Hintergrund-Ebenen -->
+  <div class="cyber-bg"></div>
+  <div class="cyber-grid"></div>
 
-  <section class="category">
-    <h2>Arbeit</h2>
-    <div class="link-list">
-      <a href="https://github.com" target="_blank">GitHub <span class="url">github.com</span></a>
-      <a href="https://calendar.google.com" target="_blank">Google Kalender <span class="url">calendar.google.com</span></a>
-      <a href="https://mail.google.com" target="_blank">Google Mail <span class="url">Mail.google.com</span></a>
-      <a href="https://mail.google.com" target="_blank">Google Mail <span class="url">Mail.google.com</span></a>
-      <a href="https://mail.google.com" target="_blank">Google Mail <span class="url">Mail.google.com</span></a>
-      <a href="https://mail.google.com" target="_blank">Google Mail <span class="url">Mail.google.com</span></a>
-      <a href="https://mail.google.com" target="_blank">Google Mail <span class="url">Mail.google.com</span></a>
+  <!-- Kopfzeile mit Titel & Live-Suche -->
+  <header class="relative z-50 w-full px-4 sm:px-8 pt-4 pb-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+    <div class="flex items-center gap-3 self-start sm:self-auto">
+      <div class="w-9 h-9 rounded-xl glass flex items-center justify-center border border-cyan-400/30 shadow-[0_0_18px_rgba(6,182,212,0.25)]">
+        <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-display text-lg sm:text-xl font-bold tracking-wider text-slate-100 leading-none">
+          NEXUS <span class="text-cyan-400 font-normal text-sm tracking-widest">// LINKS</span>
+        </h1>
+        <p id="status-subtitle" class="text-[11px] text-slate-400 tracking-wide mt-0.5">
+          Kategorie wählen für Deep-Dive
+        </p>
+      </div>
     </div>
-  </section>
 
-  <section class="category">
-    <h2>Tools</h2>
-    <div class="link-list">
-      <a href="https://www.deepl.com" target="_blank">DeepL Übersetzer <span class="url">deepl.com</span></a>
-      <a href="https://notebook.google.com/" target="_blank">NotebookLM <span class="url">notebook.google.com</span></a>
+    <!-- Futuristische Live-Suchleiste -->
+    <div class="relative w-full sm:w-80 md:w-96">
+      <div class="relative flex items-center">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input
+          type="search"
+          id="search-input"
+          placeholder="Alle Links durchsuchen …"
+          autocomplete="off"
+          class="w-full glass rounded-full pl-10 pr-4 py-2 text-sm text-slate-100 placeholder-slate-400 outline-none focus:border-cyan-400/60 focus:shadow-[0_0_20px_rgba(6,182,212,0.2)] transition-all"
+        />
+      </div>
+
+      <!-- Suchergebnis-Overlay -->
+      <div
+        id="search-results"
+        class="hidden absolute left-0 right-0 mt-2 glass rounded-2xl border border-slate-700/70 shadow-2xl overflow-hidden max-h-80 overflow-y-auto custom-scroll"
+      ></div>
     </div>
-  </section>
+  </header>
 
-  <section class="category">
-    <h2>Privat</h2>
-    <div class="link-list">
-      <a href="https://de.wikipedia.org" target="_blank">Wikipedia <span class="url">de.wikipedia.org</span></a>
-      <a href="https://gemini.google.com/" target="_blank">Gemini <span class="url">gemini.google.com</span></a>
+  <!-- Hauptbühne für Orbs, Sonnenstrahlen und Links -->
+  <main id="stage" class="relative flex-1 w-full overflow-hidden z-10">
+    <!-- SVG-Ebene für leuchtende Sonnenstrahlen -->
+    <svg id="rays-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10">
+      <defs>
+        <filter id="neon-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="3.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <g id="rays-group"></g>
+    </svg>
+
+    <!-- Ebene für Kategorie-Orbs und Link-Knoten -->
+    <div id="nodes-layer" class="absolute inset-0 w-full h-full"></div>
+
+    <!-- Zurück-Button & Hinweis (nur im Deep-Dive sichtbar) -->
+    <div
+      id="deepdive-hud"
+      class="pointer-events-none opacity-0 transition-opacity duration-300 absolute bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3"
+    >
+      <button
+        id="back-btn"
+        type="button"
+        class="pointer-events-auto glass hover:bg-slate-800/80 text-slate-100 text-xs sm:text-sm font-medium px-5 py-2.5 rounded-full border border-slate-600/60 hover:border-cyan-400/60 shadow-lg flex items-center gap-2 transition-all active:scale-95"
+      >
+        <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m15 18-6-6 6-6"/>
+        </svg>
+        <span>Zurück zur Übersicht</span>
+        <kbd class="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-[10px] rounded bg-slate-800/90 text-slate-400 border border-slate-700">ESC</kbd>
+      </button>
     </div>
-  </section>
-
-  <p id="empty-state" class="hidden">Keine passenden Links gefunden.</p>
+  </main>
 
   <script>
-    // Favicons automatisch anhand der Ziel-Domain laden
-    document.querySelectorAll('.link-list a').forEach(link => {
+    /* =========================================================================
+       1. KONFIGURATION: KATEGORIEN & LINKS
+       Bearbeite dieses Array direkt auf GitHub, um deine Links zu verwalten!
+       ========================================================================= */
+    const CATEGORIES = [
+      {
+        id: "arbeit",
+        name: "Arbeit",
+        color: "#06b6d4", // Cyan
+        glow: "rgba(6, 182, 212, 0.55)",
+        // Inline-SVG-Pfad für das Kategorie-Icon (24x24 ViewBox)
+        icon: `<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>`,
+        links: [
+          { name: "GitHub", url: "https://github.com" },
+          { name: "Google Kalender", url: "https://calendar.google.com" },
+          { name: "Notion", url: "https://www.notion.so" },
+          { name: "LinkedIn", url: "https://www.linkedin.com" },
+          { name: "Slack", url: "https://slack.com" },
+          { name: "Figma", url: "https://www.figma.com" }
+        ]
+      },
+      {
+        id: "tools",
+        name: "Tools",
+        color: "#a855f7", // Violett
+        glow: "rgba(168, 85, 247, 0.55)",
+        icon: `<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>`,
+        links: [
+          { name: "DeepL Übersetzer", url: "https://www.deepl.com" },
+          { name: "Excalidraw", url: "https://excalidraw.com" },
+          { name: "Can I Use", url: "https://caniuse.com" },
+          { name: "Regex101", url: "https://regex101.com" },
+          { name: "TinyPNG", url: "https://tinypng.com" }
+        ]
+      },
+      {
+        id: "privat",
+        name: "Privat",
+        color: "#f59e0b", // Bernstein
+        glow: "rgba(245, 158, 11, 0.55)",
+        icon: `<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>`,
+        links: [
+          { name: "Wikipedia", url: "https://de.wikipedia.org" },
+          { name: "Tagesschau", url: "https://www.tagesschau.de" },
+          { name: "YouTube", url: "https://www.youtube.com" },
+          { name: "Spotify", url: "https://open.spotify.com" },
+          { name: "Reddit", url: "https://www.reddit.com" }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. ZUSTAND & DOM-REFERENZEN
+       ========================================================================= */
+    const stage = document.getElementById("stage");
+    const nodesLayer = document.getElementById("nodes-layer");
+    const raysGroup = document.getElementById("rays-group");
+    const deepdiveHud = document.getElementById("deepdive-hud");
+    const backBtn = document.getElementById("back-btn");
+    const statusSubtitle = document.getElementById("status-subtitle");
+    const searchInput = document.getElementById("search-input");
+    const searchResults = document.getElementById("search-results");
+
+    let activeCategoryId = null;
+    const categoryElements = new Map();
+    let activeLinkElements = [];
+
+    /* =========================================================================
+       3. HILFSFUNKTIONEN (Domain, Favicon, Fallback)
+       ========================================================================= */
+    function getDomain(url) {
       try {
-        const domain = new URL(link.href).hostname;
-        const img = document.createElement('img');
-        img.src = `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
-        img.alt = '';
-        img.className = 'favicon';
-        img.loading = 'lazy';
-        img.onerror = () => img.remove();
-        link.prepend(img);
-      } catch (e) {
-        // Ungültige URLs einfach ohne Icon belassen
+        return new URL(url).hostname.replace(/^www\./, "");
+      } catch {
+        return url;
+      }
+    }
+
+    function createFaviconElement(url, accentColor) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-slate-900/80 border border-slate-700/70 flex items-center justify-center shrink-0 overflow-hidden";
+
+      const domain = getDomain(url);
+      const img = document.createElement("img");
+      img.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+      img.alt = "";
+      img.className = "w-4 h-4 sm:w-5 sm:h-5 object-contain";
+      img.loading = "lazy";
+
+      // Sauberer SVG-Fallback, falls das Favicon nicht geladen werden kann
+      img.onerror = () => {
+        wrapper.innerHTML = `
+          <svg class="w-4 h-4" style="color:${accentColor}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+        `;
+      };
+
+      wrapper.appendChild(img);
+      return wrapper;
+    }
+
+    /* =========================================================================
+       4. KATEGORIE-ORBS ERSTELLEN & POSITIONIEREN
+       ========================================================================= */
+    function initCategoryOrbs() {
+      nodesLayer.innerHTML = "";
+      categoryElements.clear();
+
+      CATEGORIES.forEach((cat) => {
+        const orb = document.createElement("button");
+        orb.type = "button";
+        orb.className = "category-orb glass focus:outline-none";
+        orb.style.setProperty("--orb-color", cat.color);
+        orb.style.setProperty("--orb-glow", cat.glow);
+        orb.style.borderColor = `${cat.color}66`;
+        orb.style.boxShadow = `0 0 28px -6px ${cat.glow}, inset 0 0 18px -6px ${cat.glow}`;
+        orb.setAttribute("aria-label", `Kategorie ${cat.name} öffnen`);
+
+        orb.innerHTML = `
+          <svg class="w-7 h-7 sm:w-8 sm:h-8 mb-1.5 transition-transform duration-300" style="color:${cat.color}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            ${cat.icon}
+          </svg>
+          <span class="font-display font-semibold text-sm sm:text-base tracking-wide text-slate-100">${cat.name}</span>
+          <span class="text-[11px] text-slate-400 mt-0.5">${cat.links.length} Links</span>
+        `;
+
+        orb.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (activeCategoryId === cat.id) {
+            exitDeepDive();
+          } else {
+            enterDeepDive(cat.id);
+          }
+        });
+
+        nodesLayer.appendChild(orb);
+        categoryElements.set(cat.id, orb);
+      });
+
+      layoutScene(true);
+    }
+
+    /* =========================================================================
+       5. DYNAMISCHES LAYOUT (Übersicht & Sonnenstrahlen-Deep-Dive)
+       ========================================================================= */
+    function layoutScene(instant = false) {
+      const rect = stage.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const isCompact = rect.width < 640;
+
+      // Größe der Kategorie-Orbs dynamisch anpassen
+      const orbSize = isCompact ? 116 : 144;
+
+      if (!activeCategoryId) {
+        // --- ÜBERSICHTS-MODUS ---
+        const count = CATEGORIES.length;
+        const spreadX = Math.min(rect.width * 0.32, 230);
+        const spreadY = Math.min(rect.height * 0.25, 160);
+
+        CATEGORIES.forEach((cat, idx) => {
+          const orb = categoryElements.get(cat.id);
+          orb.style.width = `${orbSize}px`;
+          orb.style.height = `${orbSize}px`;
+          orb.classList.remove("is-active", "is-hidden");
+
+          let x = cx;
+          let y = cy;
+
+          if (count > 1) {
+            if (isCompact && count <= 4) {
+              // Auf schmalen Mobilgeräten harmonisch im Kreis/Dreieck verteilen
+              const angle = (idx / count) * Math.PI * 2 - Math.PI / 2;
+              x = cx + Math.cos(angle) * Math.min(rect.width * 0.28, 115);
+              y = cy + Math.sin(angle) * Math.min(rect.height * 0.24, 135);
+            } else {
+              // Auf Desktop horizontal oder kreisförmig anordnen
+              if (count <= 3) {
+                const offset = idx - (count - 1) / 2;
+                x = cx + offset * Math.min(rect.width / (count + 0.6), 240);
+                y = cy;
+              } else {
+                const angle = (idx / count) * Math.PI * 2 - Math.PI / 2;
+                x = cx + Math.cos(angle) * spreadX;
+                y = cy + Math.sin(angle) * spreadY;
+              }
+            }
+          }
+
+          orb.style.transform = `translate3d(${x - orbSize / 2}px, ${y - orbSize / 2}px, 0) scale(1)`;
+        });
+      } else {
+        // --- DEEP-DIVE-MODUS (SONNENSTRAHLEN) ---
+        const activeCat = CATEGORIES.find((c) => c.id === activeCategoryId);
+        const coreSize = isCompact ? 110 : 136;
+
+        CATEGORIES.forEach((cat) => {
+          const orb = categoryElements.get(cat.id);
+          if (cat.id === activeCategoryId) {
+            orb.style.width = `${coreSize}px`;
+            orb.style.height = `${coreSize}px`;
+            orb.classList.add("is-active");
+            orb.classList.remove("is-hidden");
+            orb.style.transform = `translate3d(${cx - coreSize / 2}px, ${cy - coreSize / 2}px, 0) scale(1)`;
+          } else {
+            orb.classList.remove("is-active");
+            orb.classList.add("is-hidden");
+            // Sanft nach außen/kleiner skalieren
+            orb.style.transform += " scale(0.65)";
+          }
+        });
+
+        // Positionen der Link-Knoten & SVG-Strahlen berechnen
+        positionRadialLinks(activeCat, cx, cy, rect.width, rect.height, instant);
+      }
+    }
+
+    function positionRadialLinks(category, cx, cy, stageW, stageH, instant = false) {
+      const links = category.links;
+      const count = links.length;
+      const isCompact = stageW < 640;
+
+      // Abmessungen der Link-Karten für sichere Randabstände
+      const cardW = isCompact ? 142 : 184;
+      const cardH = isCompact ? 50 : 56;
+      const marginX = cardW / 2 + 16;
+      const marginY = cardH / 2 + 56; // Platz für HUD unten & Header oben
+
+      // Dynamische Radien (elliptisch bei schmalen Bildschirmen, kreisförmig bei breiten)
+      const maxRx = Math.max(95, stageW / 2 - marginX);
+      const maxRy = Math.max(105, stageH / 2 - marginY);
+      const radiusX = Math.min(maxRx, isCompact ? 165 : 275);
+      const radiusY = Math.min(maxRy, isCompact ? 220 : 235);
+
+      raysGroup.innerHTML = "";
+
+      activeLinkElements.forEach((el, idx) => {
+        const angle = (idx / count) * Math.PI * 2 - Math.PI / 2;
+        const lx = cx + Math.cos(angle) * radiusX;
+        const ly = cy + Math.sin(angle) * radiusY;
+
+        // SVG-Strahl vom Zentrum zum Link-Knoten
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", cx);
+        line.setAttribute("y1", cy);
+        line.setAttribute("x2", lx);
+        line.setAttribute("y2", ly);
+        line.setAttribute("stroke", category.color);
+        line.setAttribute("filter", "url(#neon-glow)");
+        line.classList.add("sun-ray", "sun-ray-pulse");
+
+        const length = Math.hypot(lx - cx, ly - cy);
+        line.style.strokeDasharray = `${length}`;
+
+        if (instant) {
+          line.style.strokeDashoffset = "0";
+        } else {
+          line.style.strokeDashoffset = `${length}`;
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              line.style.transitionDelay = `${idx * 45}ms`;
+              line.style.strokeDashoffset = "0";
+            });
+          });
+        }
+        raysGroup.appendChild(line);
+
+        // Link-Knoten positionieren
+        el.style.width = `${cardW}px`;
+        const targetTransform = `translate3d(${lx - cardW / 2}px, ${ly - cardH / 2}px, 0) scale(1)`;
+
+        if (instant) {
+          el.style.transitionDelay = "0ms";
+          el.style.opacity = "1";
+          el.style.transform = targetTransform;
+        } else {
+          // Start im Zentrum
+          el.style.opacity = "0";
+          el.style.transform = `translate3d(${cx - cardW / 2}px, ${cy - cardH / 2}px, 0) scale(0.3)`;
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              el.style.transitionDelay = `${idx * 45}ms`;
+              el.style.opacity = "1";
+              el.style.transform = targetTransform;
+            });
+          });
+        }
+      });
+    }
+
+    /* =========================================================================
+       6. DEEP-DIVE STARTEN & BEENDEN
+       ========================================================================= */
+    function enterDeepDive(categoryId) {
+      activeCategoryId = categoryId;
+      const category = CATEGORIES.find((c) => c.id === categoryId);
+      if (!category) return;
+
+      // Vorherige Link-Knoten entfernen
+      clearActiveLinks();
+
+      // Neue Link-Knoten für diese Kategorie erzeugen
+      category.links.forEach((link) => {
+        const a = document.createElement("a");
+        a.href = link.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = "link-node glass rounded-2xl px-3 py-2.5 flex items-center gap-2.5 border border-slate-700/70";
+        a.style.setProperty("--node-color", category.color);
+        a.style.setProperty("--node-glow", category.glow);
+
+        const favicon = createFaviconElement(link.url, category.color);
+        const textBox = document.createElement("div");
+        textBox.className = "min-w-0 flex-1";
+        textBox.innerHTML = `
+          <div class="text-xs sm:text-sm font-medium text-slate-100 truncate leading-tight">${link.name}</div>
+          <div class="text-[10px] sm:text-[11px] text-slate-400 truncate mt-0.5">${getDomain(link.url)}</div>
+        `;
+
+        a.appendChild(favicon);
+        a.appendChild(textBox);
+        a.addEventListener("click", (e) => e.stopPropagation());
+
+        nodesLayer.appendChild(a);
+        activeLinkElements.push(a);
+      });
+
+      statusSubtitle.textContent = `Deep-Dive: ${category.name} (${category.links.length} Links)`;
+      deepdiveHud.classList.remove("opacity-0", "pointer-events-none");
+      layoutScene(false);
+    }
+
+    function exitDeepDive() {
+      if (!activeCategoryId) return;
+
+      const rect = stage.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+
+      // Strahlen & Links sanft einziehen
+      raysGroup.querySelectorAll("line").forEach((line) => {
+        const len = parseFloat(line.style.strokeDasharray) || 200;
+        line.style.transitionDelay = "0ms";
+        line.style.strokeDashoffset = `${len}`;
+        line.style.opacity = "0";
+      });
+
+      const oldLinks = [...activeLinkElements];
+      activeLinkElements = [];
+      oldLinks.forEach((el) => {
+        const w = el.offsetWidth || 160;
+        const h = el.offsetHeight || 52;
+        el.style.transitionDelay = "0ms";
+        el.style.opacity = "0";
+        el.style.transform = `translate3d(${cx - w / 2}px, ${cy - h / 2}px, 0) scale(0.25)`;
+        el.style.pointerEvents = "none";
+      });
+
+      setTimeout(() => {
+        oldLinks.forEach((el) => el.remove());
+        if (!activeCategoryId) raysGroup.innerHTML = "";
+      }, 450);
+
+      activeCategoryId = null;
+      statusSubtitle.textContent = "Kategorie wählen für Deep-Dive";
+      deepdiveHud.classList.add("opacity-0", "pointer-events-none");
+      layoutScene(false);
+    }
+
+    function clearActiveLinks() {
+      activeLinkElements.forEach((el) => el.remove());
+      activeLinkElements = [];
+      raysGroup.innerHTML = "";
+    }
+
+    /* =========================================================================
+       7. LIVE-SUCHE ÜBER ALLE KATEGORIEN
+       ========================================================================= */
+    function renderSearchResults(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        searchResults.classList.add("hidden");
+        searchResults.innerHTML = "";
+        return;
+      }
+
+      const matches = [];
+      CATEGORIES.forEach((cat) => {
+        cat.links.forEach((link) => {
+          const domain = getDomain(link.url).toLowerCase();
+          if (
+            link.name.toLowerCase().includes(q) ||
+            domain.includes(q) ||
+            cat.name.toLowerCase().includes(q)
+          ) {
+            matches.push({ ...link, category: cat });
+          }
+        });
+      });
+
+      searchResults.innerHTML = "";
+      if (matches.length === 0) {
+        searchResults.innerHTML = `
+          <div class="px-4 py-5 text-center text-xs text-slate-400">
+            Keine passenden Links für „${query}“ gefunden.
+          </div>
+        `;
+      } else {
+        matches.forEach((item) => {
+          const a = document.createElement("a");
+          a.href = item.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.className = "flex items-center gap-3 px-4 py-3 hover:bg-slate-800/70 transition-colors border-b border-slate-800/60 last:border-b-0";
+
+          const favicon = createFaviconElement(item.url, item.category.color);
+          const info = document.createElement("div");
+          info.className = "min-w-0 flex-1";
+          info.innerHTML = `
+            <div class="text-sm font-medium text-slate-100 truncate">${item.name}</div>
+            <div class="text-[11px] text-slate-400 truncate">${getDomain(item.url)}</div>
+          `;
+
+          const badge = document.createElement("span");
+          badge.className = "text-[10px] font-medium px-2 py-0.5 rounded-full border shrink-0";
+          badge.style.color = item.category.color;
+          badge.style.borderColor = `${item.category.color}55`;
+          badge.style.backgroundColor = `${item.category.color}18`;
+          badge.textContent = item.category.name;
+
+          a.appendChild(favicon);
+          a.appendChild(info);
+          a.appendChild(badge);
+          searchResults.appendChild(a);
+        });
+      }
+
+      searchResults.classList.remove("hidden");
+    }
+
+    /* =========================================================================
+       8. EVENT-LISTENER & START
+       ========================================================================= */
+    backBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      exitDeepDive();
+    });
+
+    // Klick auf freien Hintergrund schließt Deep-Dive
+    stage.addEventListener("click", () => {
+      if (activeCategoryId) exitDeepDive();
+    });
+
+    // Escape-Taste schließt Suche oder Deep-Dive
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!searchResults.classList.contains("hidden")) {
+          searchInput.value = "";
+          renderSearchResults("");
+          searchInput.blur();
+        } else if (activeCategoryId) {
+          exitDeepDive();
+        }
       }
     });
 
-    // Live-Suche
-    const searchInput = document.getElementById('search');
-    const categories = document.querySelectorAll('.category');
-    const emptyState = document.getElementById('empty-state');
+    searchInput.addEventListener("input", (e) => renderSearchResults(e.target.value));
 
-    searchInput.addEventListener('input', () => {
-      const query = searchInput.value.trim().toLowerCase();
-      let anyVisible = false;
-
-      categories.forEach(category => {
-        const links = category.querySelectorAll('a');
-        let categoryHasMatch = false;
-
-        links.forEach(link => {
-          const text = link.textContent.toLowerCase();
-          const href = link.getAttribute('href').toLowerCase();
-          const match = text.includes(query) || href.includes(query);
-
-          link.classList.toggle('hidden', !match);
-          if (match) categoryHasMatch = true;
-        });
-
-        category.classList.toggle('hidden', !categoryHasMatch);
-        if (categoryHasMatch) anyVisible = true;
-      });
-
-      emptyState.classList.toggle('hidden', anyVisible);
+    document.addEventListener("click", (e) => {
+      if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+        searchResults.classList.add("hidden");
+      }
     });
+
+    // Responsives Neu-Berechnen bei Fenstergrößenänderung
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => layoutScene(true), 60);
+    });
+
+    // Anwendung initialisieren
+    window.addEventListener("DOMContentLoaded", initCategoryOrbs);
   </script>
 </body>
 </html>
-Was neu ist
