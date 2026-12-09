@@ -1,11 +1,40 @@
 <!DOCTYPE html>
 <html lang="de">
-  <head>
-    <meta charset="utf-8">
-    <title>WePi-log</title>
-  </head>
-  <body>
-    <h1>WePi-log</h1>
-    <p>Eine Sammlung an Sites.</p>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meine Links</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 500px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background: #f4f4f9;
+      color: #222;
+    }
+    h1 { text-align: center; }
+    .link-list { display: flex; flex-direction: column; gap: 12px; }
+    .link-list a {
+      display: block;
+      padding: 14px 18px;
+      background: #fff;
+      color: #111;
+      text-decoration: none;
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+      font-weight: 500;
+      transition: transform 0.15s;
+    }
+    .link-list a:hover { transform: translateY(-2px); }
+  </style>
+</head>
+<body>
+  <h1>Meine Links</h1>
+  <div class="link-list">
+    <a href="https://github.com" target="_blank">GitHub</a>
+    <a href="https://de.wikipedia.org" target="_blank">Wikipedia</a>
+    <!-- Neue Links einfach hier als weitere <a>-Zeile einfügen -->
+  </div>
+</body>
 </html>
